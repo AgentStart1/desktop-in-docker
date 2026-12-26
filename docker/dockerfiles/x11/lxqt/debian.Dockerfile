@@ -3,8 +3,11 @@ ARG BASE_IMAGE=desktop-in-docker:debian-trixie-base-latest
 FROM ${BASE_IMAGE}
 
 USER root
-# Install LXQt-specific packages
-RUN apt-get update && \
+# Bookworm ships LXQt on Qt 5. Select the plugin from the actual base release.
+RUN . /etc/os-release && \
+    svg_package=qt6-svg-plugins && \
+    if [ "$VERSION_CODENAME" = bookworm ]; then svg_package=libqt5svg5; fi && \
+    apt-get update && \
     DEBIAN_FRONTEND=noninteractive \
     apt-get install -y \
     dbus-x11 \
@@ -13,7 +16,7 @@ RUN apt-get update && \
     lxqt \
     openbox \
     papirus-icon-theme \
-    qt6-svg-plugins \
+    "$svg_package" \
     && rm -rf /var/lib/apt/lists/*
 
 ARG USERNAME=debian
