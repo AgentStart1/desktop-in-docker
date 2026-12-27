@@ -55,7 +55,7 @@ class BuildTests(unittest.TestCase):
 
     def test_history_volume_mounts_the_directory_containing_histfile(self):
         compose = (self.root / "docker-compose.yml").read_text()
-        mount = next(line for line in compose.splitlines() if "- bash_history:" in line)
+        mount = next(line for line in compose.splitlines() if "- bash_history:${CONTAINER_HOME" in line)
         self.assertTrue(mount.endswith("/.desktop-in-docker"), mount)
 
     def check_build(self, variant, system, desktop, cn):

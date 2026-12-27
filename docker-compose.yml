@@ -1,6 +1,24 @@
 services:
+  volume-init:
+    image: ${DOCKER_USERNAME:-storytellerf}/desktop-in-docker:${IMAGE_TAG:-snapshot}
+    user: "0:0"
+    network_mode: none
+    read_only: true
+    cap_drop: [ALL]
+    cap_add: [CHOWN, DAC_OVERRIDE]
+    entrypoint: ["/bin/sh", "/usr/local/lib/init-volumes.sh"]
+    environment:
+      PUID: ${PUID:-}
+      PGID: ${PGID:-}
+    volumes:
+      - bash_history:/managed/bash_history
+      - firefox_cache:/managed/firefox_cache
+      - firefox_config:/managed/firefox_config
   desktop:
     image: ${DOCKER_USERNAME:-storytellerf}/desktop-in-docker:${IMAGE_TAG:-snapshot}
+    depends_on:
+      volume-init:
+        condition: service_completed_successfully
     ports:
       - "6080"
       - "5901"
@@ -13,7 +31,11 @@ services:
     env_file:
       - .env
     volumes:
-      - ./logs:${CONTAINER_HOME:-/home/user}/log/supervisor
+      - type: bind
+        source: ./logs
+        target: ${CONTAINER_HOME:-/home/user}/log/supervisor
+        bind:
+          create_host_path: false
       - bash_history:${CONTAINER_HOME:-/home/user}/.desktop-in-docker
       - firefox_cache:${CONTAINER_HOME:-/home/user}/.cache/mozilla/firefox
       - firefox_config:${CONTAINER_HOME:-/home/user}/.mozilla/firefox
@@ -21,9 +43,6 @@ services:
     restart: "unless-stopped"
 
 volumes:
-  avd_data:
-  sdk_data:
-    external: true
   bash_history:
   firefox_cache:
   firefox_config:

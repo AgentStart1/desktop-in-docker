@@ -359,7 +359,10 @@ def compose(c, args, docker):
                       CONTAINER_WEB_PORT="" if c.variant == "wayland" else ports[0],
                       CONTAINER_VNC_PORT="" if c.variant == "wayland" else ports[1],
                       CONTAINER_RDP_PORT=c.rdp_port if c.variant == "wayland" else "", VNC_PASSWD=c.password)
-    (docker.root / "logs").mkdir(exist_ok=True)
+    logs = docker.root / "logs"
+    logs.mkdir(exist_ok=True)
+    if not os.access(logs, os.W_OK | os.X_OK):
+        raise ValueError(f"Log directory is not writable: {logs}")
     docker.run("compose", "-f", "docker-compose.yml", "up", "-d", "--build")
     for port in ports:
         try:

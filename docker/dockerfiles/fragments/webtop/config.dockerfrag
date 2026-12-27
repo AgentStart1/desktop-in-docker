@@ -1,3 +1,4 @@
+COPY docker/build/init-volumes.sh /usr/local/lib/init-volumes.sh
 COPY base-scripts/start-fcitx.sh /usr/local/bin/start-fcitx.sh
 COPY docker/build/remove-optional-screensavers.py /tmp/remove-optional-screensavers.py
 RUN python3 /tmp/remove-optional-screensavers.py && rm /tmp/remove-optional-screensavers.py
