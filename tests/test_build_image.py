@@ -453,6 +453,7 @@ for variant, system, ports, home in (("x11", "debian", ("6080", "5901"), "/home/
         self.assertEqual([call["argv"] for call in calls],
                          [["compose", "-f", "docker-compose.yml", "up", "-d", "--build"]]
                          + [["compose", "port", "desktop", port] for port in expected_ports])
+        self.assertTrue((self.root / "logs").is_dir())
         self.assertEqual(calls[0]["env"]["CONTAINER_HOME"], expected_home)
         self.assertIn("localhost:", self.output)
     add_matrix_test(f"test_start_{variant}", case)

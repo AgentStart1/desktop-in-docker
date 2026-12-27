@@ -1,18 +1,10 @@
 #!/bin/bash
+set -eu
 
-echo "Current user: $(whoami)"
-
-TOTAL=$(find /home/$(whoami) \( ! -user $(whoami) -o ! -group $(whoami) \) -print0 | tr -cd '\0' | wc -c)
-echo "$TOTAL files need ownership fixing"
-
-find /home/$(whoami) \( ! -user $(whoami) -o ! -group $(whoami) \) -print0 \
-| tr '\0' '\n' \
-| pv -l -s "$TOTAL" \
-| while IFS= read -r file; do
-    sudo chown $(whoami):$(whoami) "$file"
-  done
-
-# inject point
-
-# Start supervisor
-./bin/start-supervisord.sh
+# Bind mounts under HOME belong to the caller. Never repair ownership at startup.
+cd "$HOME"
+if [[ ! -d log/supervisor || ! -w log/supervisor || ! -x log/supervisor ]]; then
+    echo "Make $HOME/log/supervisor writable by UID $(id -u) on the host before starting the desktop." >&2
+    exit 1
+fi
+exec ./bin/start-supervisord.sh

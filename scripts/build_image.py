@@ -359,6 +359,7 @@ def compose(c, args, docker):
                       CONTAINER_WEB_PORT="" if c.variant == "wayland" else ports[0],
                       CONTAINER_VNC_PORT="" if c.variant == "wayland" else ports[1],
                       CONTAINER_RDP_PORT=c.rdp_port if c.variant == "wayland" else "", VNC_PASSWD=c.password)
+    (docker.root / "logs").mkdir(exist_ok=True)
     docker.run("compose", "-f", "docker-compose.yml", "up", "-d", "--build")
     for port in ports:
         try:
