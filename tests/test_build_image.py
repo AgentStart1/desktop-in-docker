@@ -160,6 +160,18 @@ class BuildTests(unittest.TestCase):
         self.assertIn("SYSTEM=fedora", calls[0]["argv"])
         self.assertIn("DESKTOP_ENV=lxqt", calls[1]["argv"])
 
+    @unittest.skipUnless(shutil.which("sh"), "requires a POSIX shell")
+    def test_debian_lxqt_svg_matches_base_release(self):
+        recipe = self.root / "docker/dockerfiles/x11/lxqt/debian.Dockerfile"
+        install = recipe.read_text().split("RUN . /etc/os-release &&", 1)[1].split("&& rm -rf", 1)[0]
+        # Run the package selection without network access or a package manager.
+        command = 'VERSION_CODENAME=$1\n' + install.replace('apt-get ', 'echo ')
+        for release, package in (("bookworm", "libqt5svg5"), ("trixie", "qt6-svg-plugins")):
+            with self.subTest(release=release):
+                args = subprocess.check_output(["sh", "-ec", command, "sh", release], text=True).split()
+                self.assertIn("lxqt", args)
+                self.assertEqual(set(args) & {"libqt5svg5", "qt6-svg-plugins"}, {package})
+
     def test_env_does_not_execute_shell_commands(self):
         (self.root / ".env").write_text('VNC_PASSWD=$(touch executed)\n', encoding="utf-8")
         self.assertEqual(self.run_build(), [])
