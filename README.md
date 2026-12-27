@@ -179,6 +179,10 @@ Alpine X11 与 Alpine Webtop KDE 会将桌面会话中过高的文件描述符�
 | `CONTAINER_HOME` | 直接运行 Compose 时为 `/home/user` | 日志和持久化目录挂载位置，脚本启动时根据镜像设置 |
 | `ENABLE_CN_MIRROR` | 按时区自动判断 | 可用 `true` / `false` 控制脚本的国内镜像源模式 |
 
+X11 和 Wayland 启动时不会递归更改主目录及挂载文件的属主。构建脚本的 `-S` 会在启动前创建 `./logs`。直接运行 Compose 时请先执行 `mkdir -p logs`。请确保容器用户（默认 UID 1000）对日志目录及已有日志文件有写权限。Compose 不会自动创建缺失的宿主机挂载目录。
+
+请重新构建镜像。新命名卷使用 Docker 默认的目录初始化行为。启动时检查日志、运行目录、历史记录和 Firefox 目录的写入权限，不自动迁移已有数据。目录不可写时，请根据报错中的路径、UID 和 GID 检查挂载权限。Webtop 在启动自定义 Supervisor 服务前以实际运行用户检查对应目录。
+
 直接运行 `docker compose up -d` 时，请在 `.env` 中将 `DOCKER_USERNAME` 和 `IMAGE_TAG` 指向已有镜像，并将 `CONTAINER_HOME` 设置为镜像内的实际路径，例如 Debian X11 的 `/home/debian` 或 Webtop 的 `/config`。Wayland 使用自定义 RDP 端口时，将 `RDP_PORT` 和 `CONTAINER_RDP_PORT` 设为同一个值。日志默认挂载到 `./logs`，Firefox 缓存、配置和 shell 历史保存在 Docker 卷中。
 
 ## 镜像标签

@@ -1,2 +1,6 @@
 #!/usr/bin/with-contenv bash
+set -e
+bash /usr/local/lib/check-directories.sh /config log/supervisor run
+s6-setuidgid abc bash /usr/local/lib/check-directories.sh \
+    /config .desktop-in-docker .cache/mozilla/firefox .mozilla/firefox
 exec /usr/bin/supervisord -n -c /opt/desktop-in-docker/supervisord.conf

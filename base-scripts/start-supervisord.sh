@@ -1,3 +1,3 @@
 #!/bin/sh
 
-/usr/bin/supervisord -n -c ./supervisor/supervisord.conf
+exec /usr/bin/supervisord -n -c ./supervisor/supervisord.conf

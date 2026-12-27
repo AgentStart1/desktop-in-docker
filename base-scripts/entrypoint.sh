@@ -1,18 +1,7 @@
 #!/bin/bash
+set -eu
 
-echo "Current user: $(whoami)"
-
-TOTAL=$(find /home/$(whoami) \( ! -user $(whoami) -o ! -group $(whoami) \) -print0 | tr -cd '\0' | wc -c)
-echo "$TOTAL files need ownership fixing"
-
-find /home/$(whoami) \( ! -user $(whoami) -o ! -group $(whoami) \) -print0 \
-| tr '\0' '\n' \
-| pv -l -s "$TOTAL" \
-| while IFS= read -r file; do
-    sudo chown $(whoami):$(whoami) "$file"
-  done
-
-# inject point
-
-# Start supervisor
-./bin/start-supervisord.sh
+cd "$HOME"
+bash ./bin/check-directories.sh "$HOME" log/supervisor run \
+    .desktop-in-docker .cache/mozilla/firefox .mozilla/firefox "$@"
+exec ./bin/start-supervisord.sh

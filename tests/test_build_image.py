@@ -53,6 +53,11 @@ class BuildTests(unittest.TestCase):
         self.output = output.getvalue()
         return [json.loads(line) for line in self.log.read_text(encoding="utf-8").splitlines()] if self.log.exists() else []
 
+    def test_history_volume_mounts_the_directory_containing_histfile(self):
+        compose = (self.root / "docker-compose.yml").read_text()
+        mount = next(line for line in compose.splitlines() if "- bash_history:${CONTAINER_HOME" in line)
+        self.assertTrue(mount.endswith("/.desktop-in-docker"), mount)
+
     def check_build(self, variant, system, desktop, cn):
         calls = self.run_build("-i", variant, "-s", system, "-d", desktop, "-b",
                                "--cn-mirror" if cn else "--no-cn-mirror")
@@ -453,6 +458,7 @@ for variant, system, ports, home in (("x11", "debian", ("6080", "5901"), "/home/
         self.assertEqual([call["argv"] for call in calls],
                          [["compose", "-f", "docker-compose.yml", "up", "-d", "--build"]]
                          + [["compose", "port", "desktop", port] for port in expected_ports])
+        self.assertTrue((self.root / "logs").is_dir())
         self.assertEqual(calls[0]["env"]["CONTAINER_HOME"], expected_home)
         self.assertIn("localhost:", self.output)
     add_matrix_test(f"test_start_{variant}", case)
