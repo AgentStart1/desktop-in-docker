@@ -53,6 +53,11 @@ class BuildTests(unittest.TestCase):
         self.output = output.getvalue()
         return [json.loads(line) for line in self.log.read_text(encoding="utf-8").splitlines()] if self.log.exists() else []
 
+    def test_history_volume_mounts_the_directory_containing_histfile(self):
+        compose = (self.root / "docker-compose.yml").read_text()
+        mount = next(line for line in compose.splitlines() if "- bash_history:" in line)
+        self.assertTrue(mount.endswith("/.desktop-in-docker"), mount)
+
     def check_build(self, variant, system, desktop, cn):
         calls = self.run_build("-i", variant, "-s", system, "-d", desktop, "-b",
                                "--cn-mirror" if cn else "--no-cn-mirror")
