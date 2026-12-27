@@ -1,24 +1,6 @@
 services:
-  volume-init:
-    image: ${DOCKER_USERNAME:-storytellerf}/desktop-in-docker:${IMAGE_TAG:-snapshot}
-    user: "0:0"
-    network_mode: none
-    read_only: true
-    cap_drop: [ALL]
-    cap_add: [CHOWN, DAC_OVERRIDE]
-    entrypoint: ["/bin/sh", "/usr/local/lib/init-volumes.sh"]
-    environment:
-      PUID: ${PUID:-}
-      PGID: ${PGID:-}
-    volumes:
-      - bash_history:/managed/bash_history
-      - firefox_cache:/managed/firefox_cache
-      - firefox_config:/managed/firefox_config
   desktop:
     image: ${DOCKER_USERNAME:-storytellerf}/desktop-in-docker:${IMAGE_TAG:-snapshot}
-    depends_on:
-      volume-init:
-        condition: service_completed_successfully
     ports:
       - "6080"
       - "5901"

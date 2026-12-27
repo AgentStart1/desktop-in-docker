@@ -181,7 +181,7 @@ Alpine X11 与 Alpine Webtop KDE 会将桌面会话中过高的文件描述符�
 
 X11 和 Wayland 启动时不会递归更改主目录及挂载文件的属主。构建脚本的 `-S` 会在启动前创建 `./logs`。直接运行 Compose 时请先执行 `mkdir -p logs`。请确保容器用户（默认 UID 1000）对日志目录及已有日志文件有写权限。Compose 不会自动创建缺失的宿主机挂载目录。
 
-请先重新构建镜像。Compose 的 `volume-init` 服务只挂载历史记录、Firefox 缓存和配置三个命名卷。首次使用或用户 UID/GID 改变时，服务会递归更新这些卷内文件的属主和属组，不跟随符号链接。每个卷根目录的空目录 `.desktop-owner-v1` 记录完成状态，后续启动只检查卷根目录和标记的属主。若需重新迁移，先停止使用该卷的容器，再删除对应的空标记目录。请勿将这些卷配置为指向宿主机目录的绑定卷。
+请重新构建镜像。新命名卷使用 Docker 默认的目录初始化行为。启动时检查日志、运行目录、历史记录和 Firefox 目录的写入权限，不自动迁移已有数据。目录不可写时，请根据报错中的路径、UID 和 GID 检查挂载权限。Webtop 在启动自定义 Supervisor 服务前以实际运行用户检查对应目录。
 
 直接运行 `docker compose up -d` 时，请在 `.env` 中将 `DOCKER_USERNAME` 和 `IMAGE_TAG` 指向已有镜像，并将 `CONTAINER_HOME` 设置为镜像内的实际路径，例如 Debian X11 的 `/home/debian` 或 Webtop 的 `/config`。Wayland 使用自定义 RDP 端口时，将 `RDP_PORT` 和 `CONTAINER_RDP_PORT` 设为同一个值。日志默认挂载到 `./logs`，Firefox 缓存、配置和 shell 历史保存在 Docker 卷中。
 

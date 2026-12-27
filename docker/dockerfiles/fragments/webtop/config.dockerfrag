@@ -1,4 +1,4 @@
-COPY docker/build/init-volumes.sh /usr/local/lib/init-volumes.sh
+COPY base-scripts/check-directories.sh /usr/local/lib/check-directories.sh
 COPY base-scripts/start-fcitx.sh /usr/local/bin/start-fcitx.sh
 COPY docker/build/remove-optional-screensavers.py /tmp/remove-optional-screensavers.py
 RUN python3 /tmp/remove-optional-screensavers.py && rm /tmp/remove-optional-screensavers.py
@@ -9,9 +9,10 @@ COPY docker/config/webtop/custom-services.d/desktop-in-docker-supervisor /custom
 
 RUN chmod +x /usr/local/bin/start-fcitx.sh /custom-services.d/desktop-in-docker-supervisor && \
     mkdir -p /config/.config/fcitx /config/log/supervisor /config/run && \
-    if id abc >/dev/null 2>&1; then chown -R abc:abc /config/.config/fcitx /config/log /config/run; fi
+    mkdir -p /config/.desktop-in-docker /config/.cache/mozilla/firefox /config/.mozilla/firefox && \
+    chown abc:abc /config/.config/fcitx /config/log /config/log/supervisor /config/run \
+        /config/.desktop-in-docker /config/.cache /config/.cache/mozilla /config/.cache/mozilla/firefox \
+        /config/.mozilla /config/.mozilla/firefox
 
-COPY fcitx/config /config/.config/fcitx/config
-COPY fcitx/profile /config/.config/fcitx/profile
-
-RUN if id abc >/dev/null 2>&1; then chown -R abc:abc /config/.config/fcitx; fi
+COPY --chown=abc:abc fcitx/config /config/.config/fcitx/config
+COPY --chown=abc:abc fcitx/profile /config/.config/fcitx/profile

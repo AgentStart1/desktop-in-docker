@@ -2,7 +2,6 @@ USER $USERNAME
 WORKDIR /home/$USERNAME
 
 # Copy Scripts
-COPY docker/build/init-volumes.sh /usr/local/lib/init-volumes.sh
 COPY --chown=${USER_UID}:${USER_GID} base-scripts ./bin
 RUN chmod +x ./bin/*.sh
 

@@ -15,7 +15,6 @@ ARG USER_GID=$USER_UID
 USER $USERNAME
 WORKDIR /home/$USERNAME
 
-COPY docker/build/init-volumes.sh /usr/local/lib/init-volumes.sh
 COPY --chown=${USER_UID}:${USER_GID} base-scripts ./bin
 RUN chmod +x ./bin/*.sh
 
@@ -32,4 +31,4 @@ ENV RDP_PORT=3389
 
 EXPOSE 3389
 
-CMD ["sh", "-c", "$HOME/bin/entrypoint.sh"]
+CMD ["sh", "-c", "exec $HOME/bin/entrypoint.sh .config/weston"]
